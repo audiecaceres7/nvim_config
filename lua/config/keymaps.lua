@@ -1,12 +1,11 @@
 vim.g.mapleader = " "
 vim.keymap.set("n", "<leader>pv", vim.cmd.Ex)
-vim.cmd.colorscheme("gruber-darker")
 vim.opt.guicursor = "i:block"
 vim.g.netrw_liststyle = 1
 vim.opt.cursorline = true
 
 vim.opt.number = true
-vim.opt.relativenumber = true
+vim.opt.relativenumber = false
 vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.expandtab = true
@@ -15,6 +14,7 @@ vim.opt.termguicolors = true
 vim.opt.mouse = "a"
 vim.opt.clipboard = "unnamedplus"
 vim.opt.signcolumn = "yes:2"
+vim.opt.hlsearch = false
 
 -- Make current file executable
 vim.keymap.set("n", "<leader>xx", function()
@@ -68,10 +68,18 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 vim.keymap.set("n", "<leader>b", function()
-    vim.cmd("botright 10split | terminal ./build.sh")
+    vim.cmd("botright 20split | terminal ./build.sh")
     vim.wo.number = true
     vim.wo.relativenumber = false
 end, { desc = "Build project" })
+
+
+-- terminal stuff
+
+vim.api.nvim_set_hl(0, "TerminalStatusLine", {
+    bg = "#1f1f1f",
+    fg = "#cccccc",
+})
 
 local shell_buf = nil
 local shell_win = nil
@@ -91,10 +99,19 @@ local function toggle_shell()
         end)
     end
 
-    vim.cmd("botright 15split")
+    vim.cmd("botright 10split")
     shell_win = vim.api.nvim_get_current_win()
 
     vim.api.nvim_win_set_buf(shell_win, shell_buf)
+
+    -- Remove window borders/padding
+    vim.api.nvim_set_option_value("winhighlight", "StatusLine:TerminalStatusLine,StatusLineNC:TerminalStatusLine", {
+        win = shell_win
+    })
+
+    vim.api.nvim_set_option_value("number", false, { win = shell_win })
+    vim.api.nvim_set_option_value("relativenumber", false, { win = shell_win })
+
     vim.cmd("startinsert")
 end
 
@@ -110,5 +127,5 @@ vim.keymap.set("t", "<leader>t", function()
     )
     vim.schedule(toggle_shell)
 end, {
-    desc = "Toggle shell"
+desc = "Toggle shell"
 })
